@@ -16,6 +16,17 @@ class Vertex:
     def __str__(self):
         return "(" + str(self.i) + "," + str(self.j) + ")"
 
+class Edge:
+    def __init__(self, start, end, weight):
+        self.start = start
+        self.end = end
+        self.weight = weight
+
+    def __lt__(self, other):
+        return self.weight < other.weight
+    def __gt__(self, other):
+        return self.weight > other.weight
+
 
 class Graph:
     def __init__(self, nx, ny):
@@ -40,6 +51,19 @@ class Graph:
         # The graph is undirected, so update both entries.
         self.adjMatrix[source][destination] = weight
         self.adjMatrix[destination][source] = weight
+
+    def load2DGrid(self, fileName):
+        try:
+            f = open(fileName, "r")
+            for line in f:
+                s, d, w = line.split()
+                self.addEdge(int(s), int(d), int(w))
+            f.close()
+        except FileNotFoundError:
+            print(f"File {fileName} does not exist")
+            sys.exit()
+
+
 
     def form2DGrid(self):
         for j in range(self.ny):
@@ -88,7 +112,7 @@ class Graph:
                 s.pop()
             else:
                 self.vertices[j].visited = True
-                new.addEdge(s.peek(), j)
+                new.addEdge(s.peek(), j, self.adjMatrix[s.peek()][j])
                 s.push(j)
         for n in self.vertices: n.visited = False
         return new
@@ -110,10 +134,41 @@ class Graph:
                 j = self.getAdjUnvistedNode(k)
                 if j is None: break
                 self.vertices[j].visited = True
-                new.addEdge(k, j)
+                new.addEdge(k, j, self.adjMatrix[k][j])
                 q.enqueue(j)
         for n in self.vertices: n.visited = False
         return new
+
+    def mstw(self, node):
+        self.vertices[node].visited = True
+        new = Graph(self.nx, self.ny)
+        h = Heap()
+        for j in range(len(self.vertices)):
+            if not self.vertices[j].visited:
+                options = Heap()
+                for i in range(len(self.vertices)):
+                    if self.adjMatrix[i][j] != 0 and self.vertices[i].visited:
+                        options.insert(Edge(i, j, self.adjMatrix[i][j]))
+                o = options.remove()
+                if o is not None:
+                    h.insert(o)
+        while not h.isEmpty():
+            e = h.remove()
+            new.addEdge(e.start, e.end, e.weight)
+            self.vertices[e.end].visited = True
+            h = Heap()
+            for j in range(len(self.vertices)):
+                if not self.vertices[j].visited:
+                    options = Heap()
+                    for i in range(len(self.vertices)):
+                        if self.adjMatrix[i][j] != 0 and self.vertices[i].visited:
+                            options.insert(Edge(i, j, self.adjMatrix[i][j]))
+                    o = options.remove()
+                    if o is not None:
+                        h.insert(o)
+        for n in self.vertices: n.visited = False
+        return new
+
 
     @staticmethod
     def toTkinter(x,y,xmin,xmax,ymin,ymax,width,height):
