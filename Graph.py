@@ -77,6 +77,44 @@ class Graph:
     def displayAdjMatrix(self):
         self.displayAdjMat()
 
+    def dfs(self, node):
+        self.vertices[node].visited = True
+        new = Graph(self.nx, self.ny)
+        s = Stack()
+        s.push(node)
+        while not s.isEmpty():
+            j = self.getAdjUnvistedNode(s.peek())
+            if j is None:
+                s.pop()
+            else:
+                self.vertices[j].visited = True
+                new.addEdge(s.peek(), j)
+                s.push(j)
+        for n in self.vertices: n.visited = False
+        return new
+
+    def getAdjUnvistedNode(self, v):
+        for i in range(len(self.vertices)):
+            if (self.vertices[i].visited == False) and (self.adjMatrix[v][i] != 0):
+                return i
+        return None
+
+    def bfs(self, node):
+        self.vertices[node].visited = True
+        new = Graph(self.nx, self.ny)
+        q = Queue()
+        q.enqueue(node)
+        while not q.isEmpty():
+            k = q.dequeue()
+            while True:
+                j = self.getAdjUnvistedNode(k)
+                if j is None: break
+                self.vertices[j].visited = True
+                new.addEdge(k, j)
+                q.enqueue(j)
+        for n in self.vertices: n.visited = False
+        return new
+
     @staticmethod
     def toTkinter(x,y,xmin,xmax,ymin,ymax,width,height):
         i=int((x-xmin)*(width)/(xmax-xmin))
